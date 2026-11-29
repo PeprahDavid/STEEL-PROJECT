@@ -15,6 +15,7 @@ from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 from .data import CHEMISTRY, PROCESS_FEATURES, TARGET, load_cct
 from .evaluation import ModelSpec, evaluate
 from .figures import regression_figure
+from .uncertainty import bootstrap_errors
 from .interactions import export_carbon_slope
 
 DATA = Path(__file__).resolve().parents[1] / "FERRITE"
@@ -61,6 +62,9 @@ def run(output: Path) -> None:
             scores, predictions = evaluate(data, features, model_specs())
             stem = f"{label}_{scenario}"
             scores.to_csv(output / f"{stem}_metrics.csv", float_format="%.6f")
+            bootstrap_errors(predictions, scores.index.tolist()).to_csv(
+                output / f"{stem}_uncertainty.csv", float_format="%.6f"
+            )
             predictions.to_csv(output / f"{stem}_predictions.csv", index=False)
             if label == "start" and scenario == "process":
                 regression_figure(predictions, "PLS", output / "held_out_pls.png")

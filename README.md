@@ -29,6 +29,12 @@ The generated [metrics and figures](docs/results/) come from the modern workflow
 
 ![Exploratory conditional carbon slope across manganese](docs/results/start_carbon_slope.png)
 
+### Uncertainty in held-out regression errors
+
+The workflow resamples complete normalized steel groups with replacement (5,000 replicates, seed 42) and recomputes row-weighted MAE and RMSE. The 2.5th and 97.5th percentiles form pointwise 95% intervals. Each replicate uses the same groups for every model, so the paired RMSE differences against OLS retain within-steel and within-comparison dependence. Models and predictions stay fixed across replicates. These intervals describe uncertainty from the composition of the evaluated steels, conditional on the fitted folds. They exclude model refitting and tuning variability, depend on the archived steel IDs approximating independent groups, and are neither simultaneous comparisons nor prediction intervals.
+
+For the ferrite-start process model, OLS RMSE was **23.62** (95% interval **21.56–26.03**). See the [uncertainty table](docs/results/start_process_uncertainty.csv).
+
 ## Reproduce
 
 Run from the repository root with Python 3.12. The workflow reads the archived files in place and writes figures, metrics and row-level out-of-fold predictions to `results/`.
@@ -47,10 +53,14 @@ The [reproduction notebook](notebooks/reproduce.ipynb) calls the same workflow. 
 
 | Path | Contents |
 | --- | --- |
-| `steel_research/` | Validated data loader, grouped evaluation, interaction inference and plotting |
+| `steel_research/` | Validated data loader, grouped evaluation, interaction inference, cluster bootstrap and plotting |
 | `notebooks/` | Executable reproduction notebook |
 | `tests/` | Data, fold isolation and interaction checks |
 | `FERRITE/`, `PCA-PLS-CCA/` | Historical notebooks, saved outputs and datasets |
 | `docs/` | Audit, data provenance review and result snapshots |
 
 The historical CCA analyses paired rows by position after truncation. A verified observation key is required before rerunning CCA. See the [modernization audit](docs/audit.md) and [historical inventory](docs/historical-inventory.md) for compatibility issues, other deferred analyses, data fingerprints and licensing findings.
+
+## AI-assisted modernization
+
+AI assistance was used to refactor historical analyses into the current Python workflow and to draft tests and documentation. The archived notebooks and data preserve the original research record. The repository identifies results calculated by the modern workflow.
